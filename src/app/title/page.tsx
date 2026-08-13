@@ -70,7 +70,7 @@ function TitleScreen() {
         scene: "MainScene",
         progress: {},
       });
-      router.push(`/game?save=${saveId}`);
+      router.push(`/game?save=${saveId}&intro=1`);
     } finally {
       setCreating(false);
     }

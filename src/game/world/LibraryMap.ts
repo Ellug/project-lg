@@ -1,12 +1,7 @@
 import Phaser from "phaser";
-import {
-  BOOKSHELF_HEIGHT,
-  COUNTER_HEIGHT,
-  DESK_HEIGHT,
-  GRID_SIZE,
-  TILE_WIDTH,
-} from "../constants";
+import { BOOKSHELF_HEIGHT, DESK_HEIGHT, GRID_SIZE, TILE_WIDTH } from "../constants";
 import { blockOriginY, depthForGrid, gridToScreen } from "../utils/iso";
+import { CHARACTER_SPRITE_HEIGHT, characterSpriteTextureKey } from "./characterSpriteAssets";
 import { generateLibraryTextures } from "./textures";
 
 // B: 책장(뒷벽), D: 공부용 책상, C: 사서 카운터, .: 바닥, E: 입구.
@@ -81,13 +76,13 @@ export class LibraryMap {
           chair.setDepth(depth + 0.6);
           this.images.push(chair);
         } else if (tile === "C") {
-          const counter = this.scene.add.image(x, y, "counter");
-          counter.setOrigin(0.5, blockOriginY(COUNTER_HEIGHT));
-          counter.setDepth(depth + 0.5);
-          this.images.push(counter);
-
-          // 사서 NPC는 카운터 뒤(화면 위쪽)에 앉아있는 것처럼 겹쳐 배치
-          const librarian = this.scene.add.image(x, y - COUNTER_HEIGHT + 16, "librarian");
+          // 카운터 박스(갈색 절차적 텍스처)는 더 이상 그리지 않는다 - 사서 NPC만 배치.
+          // 플레이어와 동일하게, 별도 오프셋 없이 타일의 바닥 기준점(x, y)에 그대로 서있게
+          // 배치한다. 실제 업로드 이미지는 원본 해상도가 제각각이라, 세로 높이를 기준으로
+          // 비율을 유지한 채 리사이즈한다(찌그러짐 방지) - characterSpriteAssets.ts 참고.
+          const librarian = this.scene.add.image(x, y, characterSpriteTextureKey("librarian"));
+          const librarianScale = CHARACTER_SPRITE_HEIGHT / librarian.height;
+          librarian.setDisplaySize(librarian.width * librarianScale, CHARACTER_SPRITE_HEIGHT);
           librarian.setOrigin(0.5, 1);
           librarian.setDepth(depth + 0.6);
           this.images.push(librarian);
@@ -112,6 +107,11 @@ export class LibraryMap {
 
   get studyDesks(): { x: number; y: number }[] {
     return findAll("D");
+  }
+
+  // UI 전용 카메라가 월드를 렌더링하지 않도록 무시시킬 때 쓴다 (GameManager.setupCamera 참고).
+  get renderedObjects(): Phaser.GameObjects.Image[] {
+    return this.images;
   }
 
   get screenBounds(): { x: number; y: number; width: number; height: number } {

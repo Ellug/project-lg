@@ -42,6 +42,10 @@ export class MessageBanner {
       .setVisible(false);
   }
 
+  get displayObject(): Phaser.GameObjects.Container {
+    return this.container;
+  }
+
   show(title: string, message: string, durationMs = 3200) {
     this.titleText.setText(title);
     this.bodyText.setText(message);

@@ -1,4 +1,4 @@
-import type { Interactable } from "./Interactable";
+import type { Interactable, InteractionResult } from "./Interactable";
 
 export class StudyDeskInteractable implements Interactable {
   readonly label = "열람석";
@@ -9,8 +9,9 @@ export class StudyDeskInteractable implements Interactable {
     readonly gy: number
   ) {}
 
-  interact(): string {
+  interact(): InteractionResult {
     this.occupied = !this.occupied;
-    return this.occupied ? "자리에 앉아 책을 펼쳤다." : "자리에서 일어났다.";
+    const message = this.occupied ? "자리에 앉아 책을 펼쳤다." : "자리에서 일어났다.";
+    return { kind: "message", title: this.label, message };
   }
 }

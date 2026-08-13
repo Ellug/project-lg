@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { PLAYER_SPEED } from "../../constants";
+import { computeDirection8 } from "./Direction8";
 import { PlayerModel } from "./PlayerModel";
 import { PlayerView } from "./PlayerView";
 
@@ -30,7 +31,7 @@ export class PlayerController {
     this.keys = scene.input.keyboard!.addKeys("W,A,S,D") as unknown as WasdKeys;
   }
 
-  get displayObject(): Phaser.GameObjects.Image {
+  get displayObject(): Phaser.GameObjects.Sprite {
     return this.view.sprite;
   }
 
@@ -76,11 +77,8 @@ export class PlayerController {
       this.tryMove(stepX, 0);
       this.tryMove(0, stepY);
 
-      // 화면상 좌우 성분(dx-dy)이 있을 때만 좌우 반전을 갱신 (순수 상/하 이동 중엔 유지)
-      const screenDx = dx - dy;
-      if (screenDx !== 0) {
-        this.model.facing = screenDx < 0 ? "left" : "right";
-      }
+      const direction = computeDirection8(dx, dy);
+      if (direction) this.model.direction = direction;
     }
 
     this.view.sync(this.model);

@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { INTERACT_RANGE } from "../constants";
 import { gridToScreen } from "../utils/iso";
-import type { Interactable } from "./Interactable";
+import type { Interactable, InteractionResult } from "./Interactable";
 
 // 플레이어 근처의 상호작용 물체를 찾아 프롬프트를 띄우고, F 입력 시 interact()를 호출한다.
 // 구체적인 물체 종류는 Interactable 인터페이스 뒤에 숨어 있어 이 클래스는 신경 쓰지 않는다.
@@ -9,13 +9,13 @@ export class InteractionManager {
   private readonly interactables: Interactable[];
   private readonly keyF: Phaser.Input.Keyboard.Key;
   private readonly promptText: Phaser.GameObjects.Text;
-  private readonly onInteract: (title: string, message: string) => void;
+  private readonly onInteract: (result: InteractionResult) => void;
   private nearest: Interactable | null = null;
 
   constructor(
     scene: Phaser.Scene,
     interactables: Interactable[],
-    onInteract: (title: string, message: string) => void
+    onInteract: (result: InteractionResult) => void
   ) {
     this.interactables = interactables;
     this.onInteract = onInteract;
@@ -32,6 +32,11 @@ export class InteractionManager {
       .setOrigin(0.5, 1)
       .setDepth(9999)
       .setVisible(false);
+  }
+
+  // UI 전용 카메라가 이 프롬프트(월드 좌표 오브젝트)를 무시하게 할 때 쓴다.
+  get promptObject(): Phaser.GameObjects.Text {
+    return this.promptText;
   }
 
   update(playerGx: number, playerGy: number) {
@@ -58,8 +63,7 @@ export class InteractionManager {
     }
 
     if (this.nearest && Phaser.Input.Keyboard.JustDown(this.keyF)) {
-      const message = this.nearest.interact();
-      this.onInteract(this.nearest.label, message);
+      this.onInteract(this.nearest.interact());
     }
   }
 

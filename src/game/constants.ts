@@ -5,7 +5,6 @@ export const GRID_SIZE = 12;
 
 export const BOOKSHELF_HEIGHT = 96;
 export const DESK_HEIGHT = 40;
-export const COUNTER_HEIGHT = 56;
 
 // 그리드 단위 / 초
 export const PLAYER_SPEED = 2.5;
