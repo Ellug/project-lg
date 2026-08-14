@@ -48,3 +48,6 @@ firebase-debug.log
 firebase-debug.*.log
 .firebase/
 ui-debug.log
+
+# scratch / working files (실수로 커밋되면 안 되는 임시 작업물)
+/tmp/
